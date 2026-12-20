@@ -125,6 +125,16 @@ Item {
             anchors.right: parent.right
             anchors.rightMargin: 10
             anchors.bottom: parent.bottom
+            anchors.bottomMargin: 24
+            visible: parent.pct >= 0
+            text: Math.round(parent.pct) + "%"
+            font.pixelSize: 14
+            font.weight: Font.Bold
+        }
+        StyledText {
+            anchors.right: parent.right
+            anchors.rightMargin: 10
+            anchors.bottom: parent.bottom
             anchors.bottomMargin: 9
             text: parent.sub
             color: Theme.dim

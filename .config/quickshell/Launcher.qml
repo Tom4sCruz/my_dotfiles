@@ -16,7 +16,7 @@ Scope {
     property string expanded: ""            // desktop-entry id whose actions are shown
     property int flashed: -1                 // symbol cell flashing green after copy
 
-    readonly property bool symbolMode: query.startsWith(">")
+    readonly property bool symbolMode: query.startsWith("/")
     readonly property string font: "BlexMono Nerd Font"
 
     function toggle() {
@@ -90,6 +90,15 @@ Scope {
 
     readonly property int count: symbolMode ? symbols.length : appRows.length
 
+    // show/hide the desktop actions of the app at row i; false if it has none
+    function toggleExpand(i) {
+        const r = appRows[i];
+        if (!r || !(r.entry.actions || []).length) return false;
+        expanded = expanded === r.entry.id ? "" : r.entry.id;
+        sel = appRows.findIndex(x => x.entry.id === r.entry.id && !x.action);
+        return true;
+    }
+
     function activate(i) {
         if (i < 0 || i >= count) return;
         if (symbolMode) {
@@ -156,7 +165,7 @@ Scope {
                     selectionColor: Theme.fg
                     selectedTextColor: Theme.bg
                     font.family: launcher.font
-                    font.pixelSize: 14
+                    font.pixelSize: 16
                     clip: true
                     focus: launcher.open
                     text: launcher.query
@@ -166,7 +175,7 @@ Scope {
                     Text {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: input.text === ""
-                        text: "Search...   ( > symbols )"
+                        text: "Search...   ( / for symbols )"
                         color: Theme.dim
                         font: input.font
                     }
@@ -184,10 +193,7 @@ Scope {
                         else if (sym && k === Qt.Key_Right) move(1);
                         else if (sym && k === Qt.Key_Left) move(-1);
                         else if (!sym && k === Qt.Key_Space && n > 0) {
-                            const r = launcher.appRows[launcher.sel];
-                            if (!r || !(r.entry.actions || []).length) return;   // types a space
-                            launcher.expanded = launcher.expanded === r.entry.id ? "" : r.entry.id;
-                            launcher.sel = launcher.appRows.findIndex(x => x.entry.id === r.entry.id && !x.action);
+                            if (!launcher.toggleExpand(launcher.sel)) return;   // no actions: types a space
                         }
                         else return;
                         event.accepted = true;
@@ -228,6 +234,7 @@ Scope {
                     required property int index
                     readonly property bool isAction: modelData.action !== null
                     readonly property bool active: launcher.sel === index
+                    readonly property bool hasActions: !isAction && (modelData.entry.actions || []).length > 0
                     width: appList.width - (isAction ? 10 : 0)
                     x: isAction ? 5 : 0
                     height: 24
@@ -238,18 +245,39 @@ Scope {
                     Text {
                         x: appRow.isAction ? 14 : 4
                         anchors.verticalCenter: parent.verticalCenter
-                        width: parent.width - x - 4
+                        width: parent.width - x - (appRow.hasActions ? 28 : 4)
                         elide: Text.ElideRight
                         text: appRow.isAction ? appRow.modelData.action.name : appRow.modelData.entry.name
                         color: appRow.active && !appRow.isAction ? "#101010" : Theme.fg
                         font.family: launcher.font
-                        font.pixelSize: 14
+                        font.pixelSize: 16
                     }
                     MouseArea {
                         anchors.fill: parent
                         hoverEnabled: true
                         onEntered: launcher.sel = appRow.index
                         onClicked: launcher.activate(appRow.index)
+                    }
+
+                    // has desktop actions: points left when collapsed, down when open
+                    Text {
+                        visible: appRow.hasActions
+                        anchors.right: parent.right
+                        anchors.rightMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: "▾"
+                        rotation: launcher.expanded === appRow.modelData.entry.id ? 0 : 90
+                        Behavior on rotation { NumberAnimation { duration: 120; easing.type: Easing.OutCubic } }
+                        color: appRow.active ? "#101010" : Theme.fg
+                        font.family: launcher.font
+                        font.pixelSize: 16
+
+                        MouseArea {
+                            anchors.fill: parent
+                            anchors.margins: -6
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: launcher.toggleExpand(appRow.index)
+                        }
                     }
                 }
             }

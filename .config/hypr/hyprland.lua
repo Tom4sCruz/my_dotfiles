@@ -6,7 +6,12 @@
 ---- MONITORS ----
 ------------------
 
--- monitor=eDP-1,1920x1080@60,0x0,1,vrr,0
+-- External screens are matched by their description ("desc:..."), not by port,
+-- so the AOC and the TV (both on HDMI-A-1) each get their own settings on plug-in.
+-- To add a new screen: plug it in, run `hyprctl monitors | grep description`,
+-- and add a rule with output = "desc:<that string>".
+
+-- Laptop panel
 hl.monitor({
 	output = "eDP-1",
 	mode = "1920x1080@60",
@@ -15,15 +20,29 @@ hl.monitor({
 	vrr = 0,
 })
 
--- monitor=HDMI-A-1,highrr,-1920x0,1
+-- AOC 24G4 desk monitor: native 1080p@180, left of the laptop
 hl.monitor({
-	output = "HDMI-A-1",
-	mode = "highrr",
+	output = "desc:AOC 24G4 12VQ9HA000592",
+	mode = "1920x1080@180",
 	position = "-1920x0",
 	scale = 1,
 })
 
--- hl.monitor({ output = "HDMI-A-1", mode = "3840x2160@60", position = "-3840x0", scale = 1, vrr = 0 })
+-- TV: 4K above the laptop, centred horizontally (use "0x-2160" to left-align)
+hl.monitor({
+	output = "desc:Sony SONY TV  *00 0x01010101",
+	mode = "3840x2160@60",
+	position = "-960x-2160",
+	scale = 1,
+})
+
+-- Any other screen (projector, unknown TV...): sensible defaults
+hl.monitor({
+	output = "",
+	mode = "preferred",
+	position = "auto",
+	scale = 1,
+})
 
 ---------------------
 ---- MY PROGRAMS ----
@@ -283,8 +302,16 @@ hl.bind(
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
 	{ locked = true, repeating = true }
 )
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+ && qs ipc call osd brightness"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%- && qs ipc call osd brightness"), { locked = true, repeating = true })
+hl.bind(
+	"XF86MonBrightnessUp",
+	hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+ && qs ipc call osd brightness"),
+	{ locked = true, repeating = true }
+)
+hl.bind(
+	"XF86MonBrightnessDown",
+	hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%- && qs ipc call osd brightness"),
+	{ locked = true, repeating = true }
+)
 
 -- Requires playerctl
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })

@@ -62,8 +62,8 @@ Scope {
         }
 
         Column {
-            anchors.left: parent.left
-            anchors.leftMargin: 20
+            anchors.right: parent.right
+            anchors.rightMargin: 20
             anchors.verticalCenter: parent.verticalCenter
             spacing: 10
 
