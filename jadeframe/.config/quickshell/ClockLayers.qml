@@ -5,7 +5,7 @@ import QtQuick
 //   0 calendar + music   1 controls   2 todo
 // All layers share the calendar/music layer's height; the controls and todo
 // layers are a bit narrower (the popup eases its width when switching). Dots on
-// the right show the current layer (white).
+// the left show the current layer (white).
 Item {
     id: root
     property int index: 0
@@ -17,19 +17,17 @@ Item {
     property real curW: index === 0 ? layerW : narrowW
     Behavior on curW { Anim {} }
 
-    implicitWidth: curW + 22
-    readonly property real maxWidth: layerW + 22          // widest it gets (the calendar layer)
+    readonly property int dotsW: 22                       // the dots column + its gap to the layers
+    implicitWidth: curW + dotsW
+    readonly property real maxWidth: layerW + dotsW       // widest it gets (the calendar layer)
     implicitHeight: layerH
     width: implicitWidth
     height: implicitHeight
-
-    property int dir: 1                  // +1 moving down the layers, -1 up (page dots animation)
 
     function go(i) {
         i = Math.max(0, Math.min(count - 1, i));
         accum = 0;
         if (i === index) return;
-        dir = i > index ? 1 : -1;
         index = i;
         lock.restart();
     }
@@ -42,6 +40,7 @@ Item {
 
     Item {
         id: viewport
+        x: root.dotsW                    // the dots sit to its left
         width: root.curW
         height: root.layerH
         clip: true
@@ -81,15 +80,16 @@ Item {
         }
     }
 
-    // page indicator: grey dots, the current one white. When switching, the
-    // white dot stretches into a line toward the new dot (leading edge first)
-    // and then shrinks back to a dot there.
+    // page indicator: grey dots on the left, the current one white. Switching works like
+    // the workspace indicator (Workspaces.qml): the white dot's leading edge shoots
+    // toward the new dot, the trailing edge catches up, so it stretches (and thins a
+    // little) on the way and compresses back into a dot there.
     Item {
         id: dots
         readonly property int size: 6
         readonly property int step: size + 6
         function pos(i) { return i * step; }
-        anchors.right: parent.right
+        anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
         width: size
         height: pos(root.count - 1) + size
@@ -113,21 +113,43 @@ Item {
             }
         }
 
-        // the white marker: its top and bottom edges move at different speeds
+        // marker edges (y of its top and bottom), animated separately
+        // (plain values, not bound to the index: a binding would jump them before the dash starts)
+        property real mTop: 0
+        property real mBot: 0
+        property bool ready: false
+        Component.onCompleted: { mTop = pos(root.index); mBot = mTop + size; ready = true; }
+        Connections {
+            target: root
+            function onIndexChanged() {
+                const t = dots.pos(root.index), b = t + dots.size;
+                if (!dots.ready) { dash.stop(); dots.mTop = t; dots.mBot = b; return; }
+                const down = t > dots.mTop;
+                const cells = Math.max(1, Math.round(Math.abs(t - dots.mTop) / dots.step));
+                const lead = 120 + 25 * cells;           // same timing as the workspaces
+                const trail = lead + 140;
+                topAnim.to = t;  topAnim.duration = down ? trail : lead;
+                topAnim.easing.type = down ? Easing.InOutCubic : Easing.OutCubic;
+                botAnim.to = b;  botAnim.duration = down ? lead : trail;
+                botAnim.easing.type = down ? Easing.OutCubic : Easing.InOutCubic;
+                dash.restart();                          // from the current edges: interruptions stay smooth
+            }
+        }
+        ParallelAnimation {
+            id: dash
+            NumberAnimation { id: topAnim; target: dots; property: "mTop" }
+            NumberAnimation { id: botAnim; target: dots; property: "mBot" }
+        }
+
         Rectangle {
             id: marker
-            property real y0: dots.pos(root.index)                 // top edge
-            property real y1: dots.pos(root.index) + dots.size     // bottom edge
-            Behavior on y0 {
-                NumberAnimation { duration: root.dir > 0 ? 320 : 140; easing.type: Easing.OutCubic }
-            }
-            Behavior on y1 {
-                NumberAnimation { duration: root.dir > 0 ? 140 : 320; easing.type: Easing.OutCubic }
-            }
-            y: y0
-            width: dots.size
-            height: y1 - y0
-            radius: dots.size / 2
+            // thin out a little while stretched, like a liquid drop
+            readonly property real squeeze: Math.min(2, Math.max(0, (height - dots.size) / dots.step * 1.5))
+            y: dots.mTop
+            height: Math.max(0, dots.mBot - dots.mTop)
+            width: dots.size - squeeze
+            x: (dots.size - width) / 2
+            radius: width / 2
             color: Theme.fg
         }
     }
