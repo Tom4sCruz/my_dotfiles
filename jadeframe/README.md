@@ -17,6 +17,11 @@ Built on Hyprland (Lua config) and quickshell.
 - **Neovim**: LazyVim with the `jadeframe` colorscheme (matches kitty) and a dashboard with a
   generated Braille black hole (`nvim/scripts/blackhole.py`).
 
+## Screenshots
+| Desktop | Centre widget + timer | Lock screen |
+|---|---|---|
+| ![Empty workspace](screenshots/desktop.png) | ![Calendar and music popup with the timer pill](screenshots/widget-timer.png) | ![Lock screen with a typed password](screenshots/lockscreen.png) |
+
 ## Needs
 Hyprland with Lua config support, quickshell, hypridle, kitty, yazi, neovim (LazyVim),
 playerctl, brightnessctl, wpctl (pipewire), grim/slurp (screenshot scripts),

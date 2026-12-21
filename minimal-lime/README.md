@@ -6,6 +6,11 @@ fallbacks for when quickshell is not running. Frozen here; it is no longer synce
 (`configs-to-git` now updates [`../jadeframe`](../jadeframe)). Tag `rice-v1` holds the same
 files at the repo root, as they were before the split.
 
+## Screenshots
+| Desktop | Centre widget | Lock screen |
+|---|---|---|
+| ![Empty workspace](screenshots/desktop.png) | ![Calendar and music popup](screenshots/widget.png) | ![Lock screen with a typed password](screenshots/lockscreen.png) |
+
 ## Layout
 | Path in this folder | Belongs at |
 |---|---|
