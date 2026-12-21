@@ -1,0 +1,4 @@
+Lock-screen wallpaper candidates (wallhaven.cc, SFW). Numbers are unique across both folders.
+no	file	description	resolution	source page
+31	oil/31.png	clouds-sunset (was ~/Pictures/Wallpapers/wallpaper_clouds_sunset.png; desktop wallpaper)	?	?
+36	scifi/36.png	(added by you)	?	https://wallhaven.cc/w/w5m9oq

@@ -1,2 +1,4 @@
 *.bak
 *.xcf
+__pycache__/
+*.pyc
