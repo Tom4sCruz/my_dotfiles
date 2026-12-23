@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tauframe rice concept</title>
+<meta name="claude:search" content="An interactive concept for a Linux desktop rice (Hyprland and Quickshell) styled after the retro-futurist look of Bungie's Marathon. A clickable animated desktop mockup, a UI sketch board with buttons, notifications, status bar and terminal colours, and a set of looping motion studies. Floating rounded panels, black, acid lime, ultramarine, an anime-style painted wallpaper.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..900&family=JetBrains+Mono:wght@400..800&display=swap">
+<link rel="stylesheet" href="tauframe.css"></head><body>
+
+<header class="hero">
+  <div class="top"><h1>Tauframe</h1><p>Your jadeframe layout with the colour and snap of Bungie's Marathon. No frame now: every panel floats over a painted wallpaper. Everything on this desktop is clickable.</p></div>
+  <div class="wrap" id="wrap" tabindex="0" aria-label="Interactive desktop mockup"><div class="sizer" id="sizer"><div class="stage" id="stage"></div></div></div>
+  <div class="deck" id="deck">
+    <button class="btn" id="d-note">Notification</button><button class="btn" id="d-crit">Critical alert</button><button class="btn" id="d-vol">Volume</button>
+    <button class="btn" id="d-cal">Calendar</button><button class="btn" id="d-ctl">Controls</button><button class="btn" id="d-ln">Launcher</button>
+    <button class="btn" id="d-ws">Next workspace</button><button class="btn" id="d-pw">Power menu</button><button class="btn" id="d-lk">Lock</button>
+    <span class="sp"></span><span class="segm" id="d-wall" role="group" aria-label="Wallpaper style" style="margin:0"><button data-k="anime" aria-pressed="true" style="padding:0 16px;min-height:44px;flex:none">Anime</button><button data-k="oil" aria-pressed="false" style="padding:0 16px;min-height:44px;flex:none">Oil</button></span><button class="btn line" id="d-auto" aria-pressed="true">Autoplay</button><button class="btn line" id="d-size" aria-pressed="false">Actual size</button><button class="btn line" id="d-full">Full screen</button>
+  </div>
+</header>
+
+<section class="band board"><div class="in">
+  <h2>Concept board</h2>
+  <p class="lede">Marathon's own interface drew heavy criticism for clutter, so the look comes with limits: two typefaces, lime in one role only, soft shapes, and no ornament unless it shows something real.</p>
+  <div class="bd-g">
+    <div class="t s7"><h3>Colour, by how much screen it gets</h3><p>Lime means "this is where you are": focused window, current workspace, selected row, cursor. It never means "success" or "on", so it always catches the eye.</p>
+      <div class="sw">
+        <div style="flex:46;background:#101014;box-shadow:inset 0 0 0 1px #34343c"><b>Pane</b>#101014<br>bar and panels</div>
+        <div style="flex:26;background:#0e0e11"><b>Ink</b>#0E0E11<br>windows, cards</div>
+        <div style="flex:19;background:#1c1c20"><b>Panel</b>#1C1C20 rows<br>#2A2A30 controls</div>
+        <div style="flex:15;background:#d9d9de;color:#000"><b>Bone</b>#D9D9DE<br>hover, levels</div>
+        <div style="flex:14;background:#c0fe04;color:#000"><b>Lime</b>#C0FE04<br>focus only</div>
+      </div>
+      <div class="tier" id="tier"></div></div>
+    <div class="t lt s5"><h3>Type, two voices</h3><p>The game sets Shapiro, PP Fraktion Mono and KH Interference, all commercial. These are free stand-ins.</p>
+      <div class="ty"><div style="font:800 40px/1 var(--wide);font-stretch:125%">Vault synced<span style="font:14px/1.4 var(--mono);color:#000">Archivo Expanded 800. Titles, buttons, workspace numbers.</span></div>
+      <div style="font:500 24px/1.2 var(--mono)">~/dots main ±3 0O 1lI<span style="font-size:14px;color:#000">JetBrainsMono Nerd Font. Terminal, body text, every value.</span></div>
+      <div style="font:700 44px/1 var(--wide);font-stretch:112%;font-variant-numeric:tabular-nums">24:58<span style="font:14px/1.4 var(--mono);color:#000">Archivo again, 700 with equal-width digits. Timer, clock, volume.</span></div></div></div>
+
+    <div class="t s12"><h3>Buttons</h3><p>Hover them, press them, hold the red one. Soft brackets snap in from outside, so hover reads even without colour.</p><div class="scroll"><div class="mx" id="mx"></div></div></div>
+
+    <div class="t s6"><h3>Toggles, tabs and sliders</h3><p>Each toggle keeps the colour it has in jadeframe and also moves its switch, so on and off differ in shape too.</p>
+      <div class="ctl" id="ctl"></div>
+      <div class="segm" id="segm"><button aria-pressed="false">Devices</button><button aria-pressed="true">Networks<span class="n">6</span></button><button aria-pressed="false">Saved</button></div>
+      <div class="sld" style="margin:18px 0"><span id="sic"></span><div id="slv"></div><b id="svn">52</b></div>
+      <label class="inp" for="ask"><span id="fic"></span><input id="ask" value="fire" autocomplete="off" aria-label="Sample search field"></label><div class="its" id="rows" style="margin-top:14px"></div><div class="cal" id="bcal" style="grid-template-columns:repeat(7,minmax(0,1fr));margin-top:16px"></div></div>
+    <div class="t s6"><h3>Status bar</h3><p>A 34 px rounded rectangle, 10 px off the screen edge. Same side, order and width as in jadeframe, only loose.</p><dl class="an" id="an"></dl></div>
+
+    <div class="t s12"><h3>Icons</h3><p>Redrawn as thin line icons with round ends. No pixels, no hard corners, one stroke weight throughout.</p><div class="ig" id="ig"></div></div>
+
+    <div class="t lm s12"><h3>Notifications</h3><p>The header strip borrows the item cards in the game's inventory: colour gives the urgency, pips repeat it, and the thin line under it is the time left. Hovering pauses the countdown.</p><div class="ns" id="ns"></div></div>
+
+    <div class="t s7"><h3>Terminal</h3><p>Sixteen separate hues on near-black, all at 4.5:1 contrast or better (the second number on each swatch). Lime stays out of the sixteen and marks only the cursor, the selection and the prompt.</p>
+      <div class="tc" id="tc"></div><div class="tm"><pre id="tm"></pre></div></div>
+    <div class="t s5"><h3>On-screen display and lock field</h3><p>Volume keeps your 20-step scale. Muted keeps the level but hollows it out.</p>
+      <div style="display:grid;gap:14px;margin-top:18px"><div class="sld" id="o1"></div><div class="sld" id="o2"></div><div class="sld" id="o3"></div></div>
+      <p style="margin:26px 0 10px">Your glyph password stays, now in soft slots.</p><div class="pf" id="pf0" style="flex-wrap:wrap"></div>
+      <p style="margin:26px 0 10px">Timer, floating top right while it runs.</p><div class="tmr" style="position:static;display:inline-flex;background:#1c1c20;border-radius:10px;height:46px;font-size:23px"><span id="tic"></span>24:58</div></div>
+
+    <div class="t lt s12"><h3>Shape grammar</h3><div class="sh" id="sh"></div></div>
+  </div></div></section>
+
+<section class="band motion"><div class="in"><h2>Motion studies</h2>
+  <p class="lede">One idea runs through all of them: things are assembled from blocks, in a few hard steps, and then hold still. Only the motion is blocky; the shapes it leaves behind are soft. Apart from the deliberate hold on power off, everything is usable within 260 ms.</p>
+  <div class="mg" id="mg"></div></div></section>
+
+<section class="band paint"><div class="in"><h2>Painted wallpaper</h2>
+  <p class="lede">I looked for a ready-made tool and found the method, an anisotropic Kuwahara filter, but no command for it. So paintwall.py does it in one line, offline, on any wallpaper. The scene below is original, drawn for this theme.</p>
+  <div class="pz"><figure><div class="im" style="background-image:url(wall-source.jpg)"></div><b>Before</b><figcaption>The plain digital drawing.</figcaption></figure>
+    <figure><div class="im" style="background-image:url(wall-oil.jpg)"></div><b>Oil</b><figcaption>Dabs follow the edges, then bristle marks catch light from the top left.</figcaption></figure>
+    <figure><div class="im" style="background-image:url(wall-anime.jpg)"></div><b>Anime</b><figcaption>Soft cel steps, thin outlines, lifted colour and a little glow.</figcaption></figure></div>
+  <div class="two"><div><h3>Paint your own</h3><pre>python paintwall.py wall.jpg
+python paintwall.py wall.jpg --style anime
+python paintwall.py wall.jpg --brush 1.5 --relief 0.6</pre></div>
+    <div><h3>Marathon wallpapers on Wallhaven that should paint well</h3><ul>
+      <li><a href="https://wallhaven.cc/w/21gkvy">21gkvy</a>: violet swamp under a pink sun, 4000 × 2160. My first pick, since lime stands out against violet.</li>
+      <li><a href="https://wallhaven.cc/w/jew7yp">jew7yp</a>: blue haze, a planet and one small figure, 3840 × 2160.</li>
+      <li><a href="https://wallhaven.cc/w/5yp7j8">5yp7j8</a>: a pink planet edge on near-black, 3840 × 2160. The calmest behind windows.</li></ul></div></div>
+</div></section>
+
+<section class="band"><div class="in"><h2>From jadeframe to Tauframe</h2>
+  <p class="lede">Dropping the frame removes code: the corner joints and the frame windows go, and each popup becomes a plain rounded rectangle.</p>
+  <table class="stack"><thead><tr><th>File</th><th>Now</th><th>Becomes</th></tr></thead><tbody id="pt"></tbody></table>
+  <div class="two"><div><h3>What keeps it usable</h3><ul>
+      <li>Body text is never animated, tinted or set in the display faces.</li>
+      <li>Only critical alerts blink: twice, then solid. They don't time out.</li>
+      <li>State is always shown twice: colour plus a shape, a pip or a position.</li>
+      <li>Reboot and power off need a 0.7 s hold. Sleep and lock are one press.</li>
+      <li>Idle, the shell redraws the load lines every 2 s and the clock once a minute.</li></ul></div>
+    <div><h3>kitty colours, ready to try</h3><div class="cp-w"><button class="btn" id="cpy">Copy</button><pre id="kit"></pre></div></div></div>
+</div></section>
+
+<footer class="band foot"><div class="in"><h2>Reference trail</h2>
+  <p class="lede">Lime, signal red and the font names come from the game site's own stylesheet. Item-tier colours were sampled from inventory screenshots. The wallpaper, icons and logo here are original drawings; Marathon and its art belong to Bungie.</p>
+  <ul id="ref"></ul></div></footer>
+
+<script src="kit.js"></script><script src="app.js"></script>
+</body></html>
