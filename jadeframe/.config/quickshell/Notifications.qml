@@ -16,6 +16,7 @@ Scope {
     id: root
     readonly property int maxShown: 5
     readonly property int cardWidth: 360
+    readonly property int timeBarHeight: 3
     // the last visible card is leaving: close the tab with it still inside
     property bool lastLeaving: false
     readonly property int visibleCount: server.trackedNotifications.values.filter(n => !hidden(n)).length
@@ -133,11 +134,21 @@ Scope {
                         ScriptAction { script: slot.finish(lastAnim.expired) }
                     }
 
+                    // hovering stops the countdown; it starts over when the pointer leaves
+                    readonly property int timeout: n.expireTimeout > 0 ? n.expireTimeout   // already in ms
+                        : n.urgency === NotificationUrgency.Critical ? 50000 : 10000
+                    readonly property bool counting: !hover.hovered && !leaving
+                    property real progress: 0        // 0 -> 1 over the timeout (time bar)
                     Timer {
-                        interval: slot.n.expireTimeout > 0 ? slot.n.expireTimeout * 1000
-                            : slot.n.urgency === NotificationUrgency.Critical ? 50000 : 10000
-                        running: !hover.hovered && !slot.leaving
+                        interval: slot.timeout
+                        running: slot.counting
                         onTriggered: slot.close(true)
+                    }
+                    NumberAnimation {
+                        target: slot; property: "progress"
+                        from: 0; to: 1
+                        duration: slot.timeout
+                        running: slot.counting
                     }
 
                     Rectangle {
@@ -157,6 +168,27 @@ Scope {
                             acceptedButtons: Qt.AllButtons
                             cursorShape: Qt.PointingHandCursor
                             onClicked: slot.close(false)
+                        }
+
+                        // time bar: fills left to right along the bottom edge, full when
+                        // the card expires. A strip cut out of a card-sized rectangle,
+                        // so it follows the rounded corners
+                        Item {
+                            anchors.left: parent.left
+                            anchors.bottom: parent.bottom
+                            width: parent.width * slot.progress
+                            height: root.timeBarHeight
+                            clip: true
+                            opacity: hover.hovered ? 0 : 1
+                            Behavior on opacity { NumberAnimation { duration: Theme.animFast } }
+                            Rectangle {
+                                anchors.left: parent.left
+                                anchors.bottom: parent.bottom
+                                width: card.width
+                                height: card.height
+                                radius: card.radius
+                                color: slot.pal.full
+                            }
                         }
 
                         RowLayout {

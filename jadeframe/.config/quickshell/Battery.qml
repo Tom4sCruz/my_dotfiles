@@ -26,4 +26,18 @@ Singleton {
         return (h > 0 ? h + "h " : "") + m + "min";
     }
     readonly property string timeLeft: charging ? fmtTime(dev.timeToFull) : fmtTime(dev.timeToEmpty)
+
+    // at 10% on battery: one critical notification (shows over fullscreen and in
+    // focus mode). Re-armed by plugging in, so a 10% <-> 11% wobble doesn't repeat it.
+    property bool warned: false
+    readonly property bool alert: available && critical
+    function checkAlert() {
+        if (!alert || warned) return;
+        warned = true;
+        Quickshell.execDetached(["notify-send", "-u", "critical", "-a", "Battery", "Battery low",
+            pct + "% left" + (timeLeft ? " (" + timeLeft + ")" : "") + ". Plug in the charger."]);
+    }
+    onAlertChanged: checkAlert()
+    onPluggedChanged: if (plugged) warned = false
+    Component.onCompleted: checkAlert()
 }
