@@ -24,6 +24,8 @@ and quickshell.
   [faction colours](#faction-colours) of Marathon as accents. LazyVim, whose start page
   plays the glyph of Marathon's loading animation, a worm that turns into a moth (Bungie's design, shapes from
   [Jairus Joer's recreation](https://jairusjoer.com/exploring/)).
+- **Shell prompt** (`kitty/prompt.zsh`): a readout on its own line, `DIR` `GIT` `ENV` `RUN` `ERR`, with the values as
+  blocks. Lime is the folder, red a failed command. The cursor stays a block there too.
 
 ## Faction colours
 Sampled from the faction badges in the menus of Bungie's Marathon (so approximate), and lifted where they were
@@ -62,6 +64,11 @@ Without them the shell falls back to RobotoMono Nerd Font.
 The glyph on Neovim's start page has its own one-character font. Without it the squares are smaller:
 ```sh
 cp ~/src/Personal/my_dotfiles/tauceti/fonts/TaucetiDot.ttf ~/.local/share/fonts/ && fc-cache
+```
+
+The prompt needs zsh and this line at the end of `~/.zshrc`. Rices without a prompt of their own keep the usual one:
+```sh
+[[ ! -r $RICE_PROMPT ]] || source "$RICE_PROMPT"
 ```
 
 ## Layout
