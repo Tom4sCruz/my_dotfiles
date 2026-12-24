@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Widgets
 import "symbols.js" as Symbols
@@ -10,6 +11,7 @@ import "symbols.js" as Symbols
 // Open with:  qs ipc call launcher toggle
 //   type          -> search apps (Enter launches, Space / chevron expands desktop actions)
 //   "/" + query   -> symbol picker (5-wide grid, arrows + Enter/click copies)
+//   "rice" + name  -> rice picker (screenshots, arrows + Enter/click switches; see bin/rice)
 //   Esc / click outside closes
 Scope {
     id: launcher
@@ -20,6 +22,7 @@ Scope {
     property int flashed: -1                 // symbol cell flashing green after copy
 
     readonly property bool symbolMode: query.startsWith("/")
+    readonly property bool riceMode: /^rice(\s|$)/i.test(query)
 
     function toggle() {
         if (open) { open = false; return; }
@@ -39,7 +42,7 @@ Scope {
     }
 
     readonly property var apps: {
-        if (symbolMode) return [];
+        if (symbolMode || riceMode) return [];
         const q = query.trim().toLowerCase();
         const all = DesktopEntries.applications.values.filter(e => !e.noDisplay);
         const scored = all.map(e => ({ e: e, s: q === "" ? 1 : appScore(e, q) })).filter(x => x.s > 0);
@@ -90,7 +93,27 @@ Scope {
         return res.map(x => x.s);
     }
 
-    readonly property int count: symbolMode ? symbols.length : appRows.length
+    // ---------- rices ----------
+    readonly property string riceBin: Quickshell.env("HOME") + "/.local/bin/rice"
+    property var allRices: []                // [{ name, preview, current }], read each time the mode opens
+    onRiceModeChanged: if (riceMode) riceList.running = true
+    Process {
+        id: riceList
+        command: [launcher.riceBin, "list", "--json"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                try { launcher.allRices = JSON.parse(text); }
+                catch (e) { launcher.allRices = []; console.warn("rice list:", e); }
+            }
+        }
+    }
+    readonly property var rices: {
+        if (!riceMode) return [];
+        const q = query.slice(4).trim().toLowerCase();
+        return allRices.filter(r => r.name.toLowerCase().includes(q));
+    }
+
+    readonly property int count: symbolMode ? symbols.length : riceMode ? rices.length : appRows.length
 
     // show/hide the desktop actions of the app at row i; false if it has none
     function toggleExpand(i) {
@@ -107,6 +130,10 @@ Scope {
             Quickshell.execDetached(["wl-copy", "--", symbols[i].ch]);
             flashed = i;
             closeAfterFlash.restart();
+        } else if (riceMode) {
+            open = false;
+            // detached: switching restarts this shell
+            if (!rices[i].current) Quickshell.execDetached([riceBin, "switch", rices[i].name]);
         } else {
             const r = appRows[i];
             open = false;
@@ -216,7 +243,7 @@ Scope {
                         id: searchIcon
                         x: 14
                         anchors.verticalCenter: parent.verticalCenter
-                        text: launcher.symbolMode ? Theme.g(0xf03c9) : Theme.g(0xf0349)   // omega / magnify
+                        text: launcher.symbolMode ? Theme.g(0xf03c9) : launcher.riceMode ? Theme.g(0xf03d8) : Theme.g(0xf0349)   // omega / palette / magnify
                         color: Theme.dim
                         font.pixelSize: 17
                     }
@@ -246,7 +273,7 @@ Scope {
                         StyledText {
                             anchors.verticalCenter: parent.verticalCenter
                             visible: input.text === ""
-                            text: "Search apps   ·   / for symbols"
+                            text: "Search apps   ·   / symbols   ·   rice"
                             color: Theme.dim
                             font.pixelSize: 15
                             font.weight: Font.Normal
@@ -254,17 +281,17 @@ Scope {
 
                         Keys.onPressed: event => {
                             const k = event.key;
-                            const sym = launcher.symbolMode;
-                            const cols = 5;
+                            const grid = launcher.symbolMode || launcher.riceMode;
+                            const cols = launcher.riceMode ? 2 : 5;
                             const n = launcher.count;
                             const move = d => { launcher.sel = Math.max(0, Math.min(n - 1, launcher.sel + d)); };
                             if (k === Qt.Key_Escape) launcher.open = false;
                             else if (k === Qt.Key_Return || k === Qt.Key_Enter) launcher.activate(launcher.sel);
-                            else if (k === Qt.Key_Down || (k === Qt.Key_Tab && !sym)) move(sym ? cols : 1);
-                            else if (k === Qt.Key_Up || (k === Qt.Key_Backtab && !sym)) move(sym ? -cols : -1);
-                            else if (sym && k === Qt.Key_Right) move(1);
-                            else if (sym && k === Qt.Key_Left) move(-1);
-                            else if (!sym && k === Qt.Key_Space && n > 0) {
+                            else if (k === Qt.Key_Down || (k === Qt.Key_Tab && !grid)) move(grid ? cols : 1);
+                            else if (k === Qt.Key_Up || (k === Qt.Key_Backtab && !grid)) move(grid ? -cols : -1);
+                            else if (grid && k === Qt.Key_Right) move(1);
+                            else if (grid && k === Qt.Key_Left) move(-1);
+                            else if (!grid && k === Qt.Key_Space && n > 0) {
                                 if (!launcher.toggleExpand(launcher.sel)) return;   // no actions: types a space
                             }
                             else return;
@@ -274,11 +301,11 @@ Scope {
 
                     StyledText {
                         id: modeTag
-                        visible: launcher.symbolMode
+                        visible: launcher.symbolMode || launcher.riceMode
                         anchors.right: parent.right
                         anchors.rightMargin: 14
                         anchors.verticalCenter: parent.verticalCenter
-                        text: launcher.symbols.length + " symbols"
+                        text: launcher.count + (launcher.riceMode ? " rices" : " symbols")
                         color: Theme.dim
                         font.pixelSize: 11
                     }
@@ -287,7 +314,7 @@ Scope {
                 // ---- app list (names only) ----
                 ListView {
                     id: appList
-                    visible: !launcher.symbolMode
+                    visible: !launcher.symbolMode && !launcher.riceMode
                     y: inputBox.height + 10
                     width: parent.width
                     height: parent.height - y
@@ -424,11 +451,85 @@ Scope {
                     }
                 }
 
+                // ---- rice grid (2 wide) ----
+                GridView {
+                    id: riceGrid
+                    visible: launcher.riceMode
+                    y: inputBox.height + 10
+                    width: parent.width
+                    height: parent.height - y
+                    clip: true
+                    cellWidth: width / 2
+                    cellHeight: height / 2
+                    model: launcher.rices
+                    currentIndex: launcher.sel
+                    onCurrentIndexChanged: positionViewAtIndex(currentIndex, GridView.Contain)
+                    boundsBehavior: Flickable.StopAtBounds
+
+                    delegate: Item {
+                        id: riceItem
+                        required property var modelData
+                        required property int index
+                        readonly property bool active: launcher.sel === index
+                        width: riceGrid.cellWidth
+                        height: riceGrid.cellHeight
+
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: 3
+                            radius: Theme.radiusSmall
+                            color: riceItem.active ? Theme.fg : box.tint
+                            Behavior on color { ColorAnimation { duration: Theme.animFast } }
+
+                            ClippingRectangle {
+                                id: shot
+                                anchors { left: parent.left; right: parent.right; top: parent.top; margins: 5 }
+                                height: Math.round(width * 9 / 16)
+                                radius: Theme.radiusSmall - 3
+                                color: Theme.panel
+                                Image {
+                                    anchors.fill: parent
+                                    source: riceItem.modelData.preview !== "" ? "file://" + riceItem.modelData.preview : ""
+                                    fillMode: Image.PreserveAspectCrop
+                                    sourceSize.width: parent.width * 2
+                                    asynchronous: true
+                                    smooth: true
+                                }
+                            }
+                            StyledText {
+                                anchors { left: parent.left; right: dot.left; top: shot.bottom; bottom: parent.bottom; leftMargin: 9; rightMargin: 6 }
+                                verticalAlignment: Text.AlignVCenter
+                                elide: Text.ElideRight
+                                text: riceItem.modelData.name
+                                color: riceItem.active ? Theme.bg : Theme.fg
+                                font.pixelSize: 12
+                            }
+                            // the rice in use
+                            Rectangle {
+                                id: dot
+                                visible: riceItem.modelData.current
+                                anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.bottom; verticalCenterOffset: -(parent.height - shot.height - 5) / 2 }
+                                width: 7
+                                height: 7
+                                radius: 3.5
+                                color: Theme.green
+                            }
+                            MouseArea {
+                                anchors.fill: parent
+                                hoverEnabled: true
+                                cursorShape: Qt.PointingHandCursor
+                                onEntered: launcher.sel = riceItem.index
+                                onClicked: launcher.activate(riceItem.index)
+                            }
+                        }
+                    }
+                }
+
                 StyledText {
                     anchors.horizontalCenter: parent.horizontalCenter
                     y: inputBox.height + 40
                     visible: launcher.count === 0
-                    text: launcher.symbolMode ? "No symbols" : "No apps"
+                    text: launcher.symbolMode ? "No symbols" : launcher.riceMode ? "No rices" : "No apps"
                     color: Theme.dim
                     font.pixelSize: 13
                 }

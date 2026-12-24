@@ -1,0 +1,130 @@
+[KFileDialog Settings]
+Allow Expansion=false
+Automatically select filename extension=true
+Breadcrumb Navigation=true
+Decoration position=2
+Show Full Path=false
+Show Inline Previews=true
+Show Speedbar=true
+Show hidden files=false
+Sort by=Date
+Sort directories first=true
+Sort hidden files last=false
+Sort reversed=false
+Speedbar Width=210
+View Style=DetailTree
+
+[General]
+ColorScheme=Rice
+font=Adwaita Sans,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+menuFont=Adwaita Sans,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+toolBarFont=Adwaita Sans,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+smallestReadableFont=Adwaita Sans,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+fixed=BlexMono Nerd Font,11,-1,5,400,0,0,0,0,0,0,0,0,0,0,1
+
+[Icons]
+Theme=breeze-dark
+
+[Colors:Window]
+BackgroundAlternate=28,28,28
+BackgroundNormal=20,20,20
+DecorationFocus=29,215,157
+DecorationHover=108,229,191
+ForegroundActive=29,215,157
+ForegroundInactive=107,107,107
+ForegroundLink=94,156,244
+ForegroundNegative=217,30,88
+ForegroundNeutral=247,88,6
+ForegroundNormal=242,242,242
+ForegroundPositive=29,215,157
+ForegroundVisited=182,148,228
+
+[Colors:View]
+BackgroundAlternate=22,22,22
+BackgroundNormal=14,14,14
+DecorationFocus=29,215,157
+DecorationHover=108,229,191
+ForegroundActive=29,215,157
+ForegroundInactive=107,107,107
+ForegroundLink=94,156,244
+ForegroundNegative=217,30,88
+ForegroundNeutral=247,88,6
+ForegroundNormal=242,242,242
+ForegroundPositive=29,215,157
+ForegroundVisited=182,148,228
+
+[Colors:Button]
+BackgroundAlternate=42,42,42
+BackgroundNormal=34,34,34
+DecorationFocus=29,215,157
+DecorationHover=108,229,191
+ForegroundActive=29,215,157
+ForegroundInactive=107,107,107
+ForegroundLink=94,156,244
+ForegroundNegative=217,30,88
+ForegroundNeutral=247,88,6
+ForegroundNormal=242,242,242
+ForegroundPositive=29,215,157
+ForegroundVisited=182,148,228
+
+[Colors:Header]
+BackgroundAlternate=20,20,20
+BackgroundNormal=14,14,14
+DecorationFocus=29,215,157
+DecorationHover=108,229,191
+ForegroundActive=29,215,157
+ForegroundInactive=107,107,107
+ForegroundLink=94,156,244
+ForegroundNegative=217,30,88
+ForegroundNeutral=247,88,6
+ForegroundNormal=242,242,242
+ForegroundPositive=29,215,157
+ForegroundVisited=182,148,228
+
+[Colors:Complementary]
+BackgroundAlternate=20,20,20
+BackgroundNormal=0,0,0
+DecorationFocus=29,215,157
+DecorationHover=108,229,191
+ForegroundActive=29,215,157
+ForegroundInactive=107,107,107
+ForegroundLink=94,156,244
+ForegroundNegative=217,30,88
+ForegroundNeutral=247,88,6
+ForegroundNormal=242,242,242
+ForegroundPositive=29,215,157
+ForegroundVisited=182,148,228
+
+[Colors:Tooltip]
+BackgroundAlternate=20,20,20
+BackgroundNormal=0,0,0
+DecorationFocus=29,215,157
+DecorationHover=108,229,191
+ForegroundActive=29,215,157
+ForegroundInactive=107,107,107
+ForegroundLink=94,156,244
+ForegroundNegative=217,30,88
+ForegroundNeutral=247,88,6
+ForegroundNormal=242,242,242
+ForegroundPositive=29,215,157
+ForegroundVisited=182,148,228
+
+[Colors:Selection]
+BackgroundAlternate=23,168,123
+BackgroundNormal=29,215,157
+DecorationFocus=29,215,157
+DecorationHover=108,229,191
+ForegroundActive=0,0,0
+ForegroundInactive=14,61,46
+ForegroundLink=94,156,244
+ForegroundNegative=217,30,88
+ForegroundNeutral=247,88,6
+ForegroundNormal=0,0,0
+ForegroundPositive=29,215,157
+ForegroundVisited=182,148,228
+
+[WM]
+activeBackground=0,0,0
+activeForeground=242,242,242
+inactiveBackground=0,0,0
+inactiveForeground=107,107,107

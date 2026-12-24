@@ -1,0 +1,314 @@
+#!/usr/bin/env python3
+"""rice: switch between the rices in this repo.
+
+  rice list [--json]              rices that can be switched to
+  rice current                    the rice ~/.config points at
+  rice switch NAME [--dry-run]    link NAME into ~/.config and restart the shell
+
+A rice is a folder of this repo with .config/quickshell/shell.qml and .config/hypr/hyprland.lua.
+Every entry of its .config/ is linked into ~/.config and every entry of its Home/ into ~.
+Anything real found in the way is moved to ~/.local/state/rice/backup-<timestamp>/.
+"""
+import argparse
+import fcntl
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+HOME = Path.home()
+CONFIG = HOME / ".config"
+WALLPAPERS = HOME / "Pictures/Wallpapers"
+STATE = HOME / ".local/state/rice"
+LINKED = STATE / "linked.json"      # paths this tool has linked
+SKIP = {"systemd"}                  # the same in every rice, and systemd writes there itself
+DCONF_DIR = "/org/gnome/desktop/interface/"
+
+
+def die(msg):
+    sys.exit(f"rice: {msg}")
+
+
+def run(*cmd, stdin=None):
+    """Run a command quietly; a missing program counts as a failure."""
+    try:
+        return subprocess.run(cmd, input=stdin, capture_output=True, text=True)
+    except FileNotFoundError:
+        return subprocess.CompletedProcess(cmd, 127, "", f"{cmd[0]}: not found")
+
+
+# ---------- rices ----------
+
+def is_rice(d):
+    return (d / ".config/quickshell/shell.qml").is_file() and (d / ".config/hypr/hyprland.lua").is_file()
+
+
+def rices():
+    return sorted((d for d in REPO.iterdir() if d.is_dir() and is_rice(d)), key=lambda d: d.name)
+
+
+def current():
+    link = CONFIG / "quickshell"
+    if not link.is_symlink():
+        return None
+    target = link.resolve()
+    return next((d for d in rices() if d / ".config/quickshell" == target), None)
+
+
+def entries(rice):
+    """{live path: path in the repo} for everything the rice links."""
+    out = {}
+    for src_dir, dest_dir in ((rice / ".config", CONFIG), (rice / "Home", HOME)):
+        if src_dir.is_dir():
+            for e in sorted(src_dir.iterdir()):
+                if e.name not in SKIP:
+                    out[dest_dir / e.name] = e
+    return out
+
+
+# ---------- links ----------
+
+def set_link(path, target):
+    """Point path at target in one step (path must be free or a link)."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(path.name + ".rice-tmp")
+    if tmp.is_symlink():
+        tmp.unlink()
+    tmp.symlink_to(target)
+    os.replace(tmp, path)
+
+
+def save_replaced_files(rice):
+    """Some apps save by replacing the file, which drops the link: keep that version in the rice."""
+    try:
+        linked = set(json.loads(LINKED.read_text()))
+    except (FileNotFoundError, ValueError):
+        return
+    for path, src in entries(rice).items():
+        if str(path) in linked and src.is_file() and path.is_file() and not path.is_symlink():
+            shutil.copy2(path, src)
+            set_link(path, src)
+
+
+def link_all(rice, backup, undo):
+    for path, src in entries(rice).items():
+        if path.is_symlink():
+            old = os.readlink(path)
+            if old == str(src):
+                continue
+            undo.append((path, "link", old))
+        elif path.exists():
+            dest = backup / path.relative_to(HOME)
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(path, dest)
+            undo.append((path, "backup", dest))
+        else:
+            undo.append((path, "none", None))
+        set_link(path, src)
+
+
+def unlink_all(undo):
+    for path, kind, value in reversed(undo):
+        if kind == "link":
+            set_link(path, value)
+            continue
+        if path.is_symlink():
+            path.unlink()
+        if kind == "backup":
+            shutil.move(value, path)
+
+
+# ---------- desktop ----------
+
+def shell_running():
+    r = run("qs", "list", "--json")
+    try:
+        return bool(json.loads(r.stdout))
+    except ValueError:
+        return False
+
+
+def wait_for(cond, seconds):
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        if cond():
+            return True
+        time.sleep(0.1)
+    return cond()
+
+
+def stop_shell():
+    # default config only: a `qs -p ...` demo keeps running
+    for _ in range(5):
+        if not shell_running():
+            return
+        run("qs", "kill")
+        wait_for(lambda: not shell_running(), 2)
+    if shell_running():
+        raise RuntimeError("quickshell does not stop")
+
+
+def spawn(cmd):
+    """Start cmd as a child of Hyprland, so it does not depend on whoever called us."""
+    run("hyprctl", "dispatch", f'hl.dsp.exec_cmd("{cmd}")')
+
+
+def config_errors():
+    out = run("hyprctl", "configerrors").stdout.strip()
+    return "" if out.lower() in ("", "no errors") else out
+
+
+def idle_conf():
+    try:
+        return (CONFIG / "hypr/hypridle.conf").read_bytes()
+    except FileNotFoundError:
+        return b""
+
+
+def load_dconf(text):
+    if text:
+        run("dconf", "load", DCONF_DIR, stdin=text)
+
+
+def start_desktop(old_idle):
+    """Reload everything against the files now linked. Returns an error message or ''."""
+    run("hyprctl", "reload")
+    run("pkill", "-USR1", "-u", str(os.getuid()), "-x", "kitty")
+    if idle_conf() != old_idle:
+        run("pkill", "-u", str(os.getuid()), "-x", "hypridle")
+        time.sleep(0.3)
+        spawn("hypridle")
+    spawn("qs")
+    if not wait_for(shell_running, 6):
+        return "quickshell did not start"
+    time.sleep(1)       # a broken config can start and then exit
+    if not shell_running():
+        return "quickshell exited right after starting"
+    errors = config_errors()
+    return f"Hyprland config errors:\n{errors}" if errors else ""
+
+
+# ---------- commands ----------
+
+def cmd_list(args):
+    cur = current()
+    rows = []
+    for d in rices():
+        shot = d / "screenshots/desktop.png"
+        rows.append({"name": d.name, "preview": str(shot) if shot.is_file() else "", "current": d == cur})
+    if args.json:
+        print(json.dumps(rows))
+    else:
+        for r in rows:
+            print(("* " if r["current"] else "  ") + r["name"])
+
+
+def cmd_current(args):
+    cur = current()
+    if not cur:
+        die("no rice is linked into ~/.config yet (rice switch NAME)")
+    print(cur.name)
+
+
+def missing_wallpapers(rice):
+    src = rice / "Wallpapers"
+    for f in sorted(src.rglob("*")) if src.is_dir() else []:
+        dest = WALLPAPERS / f.relative_to(src)
+        if f.is_file() and not dest.exists():
+            yield f, dest
+
+
+def dry_run(old, new):
+    print(f"{old.name if old else '(not linked)'} -> {new.name}")
+    for f, dest in missing_wallpapers(new):
+        print(f"copy   {dest}")
+    for path, src in entries(new).items():
+        if path.is_symlink():
+            print(f"{'keep  ' if os.readlink(path) == str(src) else 'relink'} {path} -> {src}")
+        else:
+            print(f"{'backup + link' if path.exists() else 'link  '} {path} -> {src}")
+    print("then: load dconf, reload Hyprland and kitty, restart quickshell")
+
+
+def cmd_switch(args):
+    new = REPO / args.name
+    if new not in rices():
+        die(f"unknown rice '{args.name}'. Available: {', '.join(d.name for d in rices())}")
+    if args.dry_run:
+        dry_run(current(), new)
+        return
+
+    STATE.mkdir(parents=True, exist_ok=True)
+    lock = open(STATE / "lock", "w")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        die("another switch is running")
+
+    locked = run("hyprctl", "locked")
+    if locked.returncode != 0:
+        die("cannot reach Hyprland")
+    if locked.stdout.strip() != "false":
+        die("the session is locked; unlock it first")
+
+    old = current()
+    for f, dest in missing_wallpapers(new):
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(f, dest)
+    old_dconf = run("dconf", "dump", DCONF_DIR).stdout
+    old_idle = idle_conf()
+    backup = STATE / time.strftime("backup-%Y%m%d-%H%M%S")
+    undo = []
+    try:
+        if old:
+            save_replaced_files(old)
+            if old_dconf:
+                (old / "dconf-interface.ini").write_text(old_dconf)
+        stop_shell()
+        link_all(new, backup, undo)
+        ini = new / "dconf-interface.ini"
+        load_dconf(ini.read_text() if ini.is_file() else "")
+        error = start_desktop(old_idle)
+    except Exception as e:      # whatever went wrong, do not leave the desktop half switched
+        error = f"{type(e).__name__}: {e}"
+
+    if error:
+        failed_idle = idle_conf()
+        try:
+            stop_shell()
+        except RuntimeError as e:
+            error += f"\n{e}"
+        unlink_all(undo)
+        load_dconf(old_dconf)
+        back = start_desktop(failed_idle)
+        run("notify-send", "-u", "critical", f"Could not switch to {new.name}", error)
+        die(f"could not switch to {new.name}, went back: {error}" + (f"\nand after going back: {back}" if back else ""))
+
+    LINKED.write_text(json.dumps([str(p) for p in entries(new)], indent=1))
+    print(f"switched to {new.name}")
+    if backup.exists():
+        print(f"replaced files were moved to {backup}")
+
+
+def main():
+    p = argparse.ArgumentParser(prog="rice", description="Switch between the rices in " + str(REPO))
+    sub = p.add_subparsers(dest="cmd", required=True)
+    s = sub.add_parser("list", help="rices that can be switched to")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(func=cmd_list)
+    s = sub.add_parser("current", help="the rice in use")
+    s.set_defaults(func=cmd_current)
+    s = sub.add_parser("switch", help="switch to a rice")
+    s.add_argument("name")
+    s.add_argument("-n", "--dry-run", action="store_true", help="only print what would change")
+    s.set_defaults(func=cmd_switch)
+    args = p.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

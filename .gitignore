@@ -2,3 +2,4 @@
 *.xcf
 __pycache__/
 *.pyc
+.qmlls.ini
