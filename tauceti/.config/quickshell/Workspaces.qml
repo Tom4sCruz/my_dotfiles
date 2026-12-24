@@ -8,7 +8,7 @@ import Quickshell.Hyprland
 // Under each number: one square per window, up to four.
 // While a special workspace (scratchpad, SUPER+S) is shown on this monitor, there is an
 // "S" cell after them with an orange block, and the workspace underneath keeps a grey one.
-// Last comes a free slot with a thin cross: click it to add a workspace.
+// Last comes a free slot with a thin cross: click it to add a workspace. Gone while on an empty one.
 Item {
     id: ws
     required property var screen
@@ -197,7 +197,7 @@ Item {
             id: addCell
             implicitWidth: Theme.barWidth
             implicitHeight: Theme.itemSize
-            opacity: ws.canAdd ? 1 : 0.4
+            visible: ws.canAdd
 
             Rectangle {
                 anchors.fill: parent
@@ -218,7 +218,6 @@ Item {
             MouseArea {
                 id: addMouse
                 anchors.fill: parent
-                enabled: ws.canAdd
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: ws.add()
