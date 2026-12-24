@@ -3,8 +3,8 @@ import Quickshell
 import Quickshell.Wayland
 
 // Per monitor: a slim floating bar on the left, a gap away from the screen edges.
-//   launcher button, workspaces, cpu load lines | clock in the middle |
-//   bluetooth volume wifi battery at the bottom
+//   launcher button, workspaces, free slot (adds a workspace) | clock in the middle |
+//   cpu load lines | bluetooth volume wifi battery at the bottom
 Variants {
     model: Quickshell.screens
 
@@ -39,16 +39,8 @@ Variants {
         }
 
         Workspaces {
-            id: spaces
             screen: bar.modelData
             y: 40
-        }
-
-        // hidden when the workspace list needs the room
-        LoadLines {
-            anchors.horizontalCenter: parent.horizontalCenter
-            y: spaces.y + spaces.height + 16
-            visible: y + height < clock.y - 16
         }
 
         Clock {
@@ -60,6 +52,7 @@ Variants {
         // a timer is on but its panel is tucked away: yellow timer icon under the date;
         // click brings the panel back. (Outside Clock, so hovering it doesn't open the clock popup.)
         Rectangle {
+            id: timerDot
             anchors.top: clock.bottom
             anchors.topMargin: 6
             anchors.horizontalCenter: parent.horizontalCenter
@@ -77,7 +70,16 @@ Variants {
             }
         }
 
+        // halfway between the date and the status icons; hidden on screens too low for it
+        // (the timer icon's place counts as taken, so a timer never moves or hides the lines)
+        LoadLines {
+            anchors.horizontalCenter: parent.horizontalCenter
+            y: Math.round((clock.y + clock.height + status.y - height) / 2)
+            visible: y >= timerDot.y + timerDot.height + 16 && y + height + 16 <= status.y
+        }
+
         Column {
+            id: status
             anchors.bottom: parent.bottom
             anchors.bottomMargin: 4
             anchors.horizontalCenter: parent.horizontalCenter

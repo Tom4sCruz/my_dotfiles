@@ -7,7 +7,8 @@ import Quickshell.Hyprland
 // panels (Assemble.qml) while the block on the cell it left is taken apart the same way.
 // Under each number: one square per window, up to four.
 // While a special workspace (scratchpad, SUPER+S) is shown on this monitor, there is an
-// "S" cell at the bottom with an orange block, and the workspace underneath keeps a grey one.
+// "S" cell after them with an orange block, and the workspace underneath keeps a grey one.
+// Last comes a free slot with a thin cross: click it to add a workspace.
 Item {
     id: ws
     required property var screen
@@ -21,6 +22,18 @@ Item {
     readonly property var workspaces: Hyprland.workspaces.values
         .filter(w => w.id > 0 && w.monitor && ws.monitor && w.monitor.name === ws.monitor.name)
         .sort((a, b) => a.id - b.id)
+
+    // ---- free slot: adds a workspace after this monitor's last one ----
+    // not from an empty workspace: Hyprland drops it on leaving, so nothing would be added
+    readonly property bool canAdd: !!(monitor && monitor.activeWorkspace && monitor.activeWorkspace.toplevels.values.length > 0)
+    function add() {
+        const used = Hyprland.workspaces.values.map(w => w.id);      // on every monitor
+        let id = workspaces.length ? workspaces[workspaces.length - 1].id + 1 : 1;
+        while (used.includes(id)) id++;
+        if (specialOpen) toggleSpecial();    // close the scratchpad first
+        go(id);
+    }
+
     // ---- special workspace shown on this monitor ("special:magic"), "" if none ----
     // quickshell has no property for it: follow Hyprland's "activespecial" event
     // ("<name>,<monitor>", empty name when it closes) and the monitor's ipc object at startup.
@@ -176,6 +189,39 @@ Item {
             MouseArea {
                 anchors.fill: parent
                 onClicked: ws.toggleSpecial()
+            }
+        }
+
+        // free slot, like the empty ones on the lock screen
+        Item {
+            id: addCell
+            implicitWidth: Theme.barWidth
+            implicitHeight: Theme.itemSize
+            opacity: ws.canAdd ? 1 : 0.4
+
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: Theme.pillInset
+                anchors.leftMargin: 4
+                anchors.rightMargin: 4
+                radius: Theme.radiusSmall
+                color: "#0b0b0e"
+            }
+            Item {
+                id: cross
+                readonly property color ink: addMouse.containsMouse ? Theme.focus : "#6a6a76"
+                anchors.centerIn: parent
+                width: 11; height: 11
+                Rectangle { y: 5; width: 11; height: 1; color: cross.ink }
+                Rectangle { x: 5; width: 1; height: 11; color: cross.ink }
+            }
+            MouseArea {
+                id: addMouse
+                anchors.fill: parent
+                enabled: ws.canAdd
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: ws.add()
             }
         }
     }

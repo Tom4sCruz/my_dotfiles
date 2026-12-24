@@ -5,8 +5,8 @@ marks where you are and nothing else. The colours and snappy motion are inspired
 Marathon; the icons and logo are original. Built on jadeframe: Hyprland (Lua config)
 and quickshell.
 
-- **Bar** (`quickshell/`): tau button (opens the launcher), workspaces with a dot per window, CPU load
-  of the last minute as lines, clock, bluetooth, volume, wifi, battery. The panels for calendar/music, quick
+- **Bar** (`quickshell/`): tau button (opens the launcher), workspaces with a dot per window, a free slot
+  whose thin cross adds a workspace, clock, CPU load of the last minute as lines, bluetooth, volume, wifi, battery. The panels for calendar/music, quick
   controls, todo list, wifi, audio and battery open beside it, block by block.
 - **Levels** have 20 steps with a lime head: volume, brightness, night light. Muted is hollow amber.
 - **Notifications**: bottom right, coloured by urgency, with the time left as a line. Hovering starts
@@ -20,7 +20,25 @@ and quickshell.
   held for 0.7 s, by key or mouse. The same goes for the two buttons on the lock screen.
 - **Launcher** (`SUPER+Tab`): apps, `/` for symbols, `rice` to switch rice, next to the CyberAcme logo in ASCII.
 - **Lock screen**: large clock and one slot per typed character, with a thin cross in the empty ones.
-- **Neovim**: LazyVim with the `tauceti` colorscheme (matches kitty) and jadeframe's black hole dashboard.
+- **Terminal and Neovim**: kitty and the `tauceti` colorscheme share one palette, with the
+  [faction colours](#faction-colours) of Marathon as accents. LazyVim, whose start page
+  plays the glyph of Marathon's loading animation, a worm that turns into a moth (Bungie's design, shapes from
+  [Jairus Joer's recreation](https://jairusjoer.com/exploring/)).
+
+## Faction colours
+Sampled from the faction badges in the menus of Bungie's Marathon (so approximate), and lifted where they were
+too dark for text on `#0e0e11`. Lime stays out of code: it is the cursor and the selected item.
+
+| Faction | In the game | Here | Terminal | Code in Neovim |
+|---|---|---|---|---|
+| Arachne | `#e60408` | `#ff3336` | red | errors and deletions only |
+| NuCaloric | `#e11e62` | `#ff4a85` | light red | numbers, constants |
+| Traxus | `#e45707` | `#ff6a13`, lighter `#ffa566` | yellow, light yellow | keywords; warnings, search |
+| CyberAcme | `#00bc20` | `#12c832` | green | modules, additions |
+| Sekiguchi | `#69eea6` | `#69eea6` | cyan | strings |
+| MIDA | `#fc8afd`, `#bd6de2` | the same | light magenta, magenta | functions, builtins |
+
+No faction is blue: that slot is a periwinkle, and types are the slate of the game's menus.
 
 ## Screenshots
 | Desktop | Centre widget | Lock screen |
@@ -40,6 +58,11 @@ curl -fL -o 'Archivo[wdth,wght].ttf' 'https://github.com/google/fonts/raw/main/o
 fc-cache
 ```
 Without them the shell falls back to RobotoMono Nerd Font.
+
+The glyph on Neovim's start page has its own one-character font. Without it the squares are smaller:
+```sh
+cp ~/src/Personal/my_dotfiles/tauceti/fonts/TaucetiDot.ttf ~/.local/share/fonts/ && fc-cache
+```
 
 ## Layout
 Same as [jadeframe](../jadeframe/README.md#layout), plus:
