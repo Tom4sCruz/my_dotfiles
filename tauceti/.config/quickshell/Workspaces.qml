@@ -126,7 +126,7 @@ Item {
                 implicitWidth: Theme.barWidth
                 implicitHeight: Theme.itemSize
 
-                // hover highlight / "visible on its monitor" outline, inset from the bar edges
+                // hover corners / "visible on its monitor" outline, inset from the bar edges
                 Rectangle {
                     anchors.fill: parent
                     anchors.margins: Theme.pillInset
@@ -136,6 +136,7 @@ Item {
                     color: button.isUnder && !button.covered ? Theme.hover : "transparent"
                     border.width: button.isVisible ? 1 : 0
                     border.color: Theme.dim
+                    Brackets { shown: hover.hovered && !button.covered }
                 }
 
                 Column {
@@ -206,6 +207,7 @@ Item {
                 anchors.rightMargin: 4
                 radius: Theme.radiusSmall
                 color: "#0b0b0e"
+                Brackets { shown: addMouse.containsMouse }
             }
             Item {
                 id: cross

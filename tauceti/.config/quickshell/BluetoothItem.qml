@@ -10,7 +10,6 @@ BarItem {
     visible: connected.length > 0
     icon: "bt"
     textColor: Theme.blue
-    keepColorOnHover: true
     tooltip: connected.map(d => d.name + (d.batteryAvailable ? "  " + Math.round(d.battery * 100) + "%" : "")).join("\n")
 
     onClicked: Quickshell.execDetached(["blueman-manager"])

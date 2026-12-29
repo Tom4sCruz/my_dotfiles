@@ -12,9 +12,9 @@ BarItem {
     icon: Battery.icon
     sub: String(Battery.pct)
     textColor: solid ? (Battery.full ? Theme.bg : "#ffffff") : Battery.color
-    keepColorOnHover: solid
     animateColor: !Battery.critical   // the blink snaps: red bg + white icon <-> normal bg + red icon
-    color: Battery.full ? Theme.green : flash ? Theme.red : hovered || popupOpen ? Theme.bone : "transparent"
+    color: Battery.full ? Theme.green : flash ? Theme.red : "transparent"
+    corners: (hovered || popupOpen) && !Battery.full   // lime is lost on the green
     popupOpen: popup.open
     tooltip: Battery.pct + "%" + (Battery.timeLeft ? "  " + Battery.timeLeft : "")
 

@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell
 
 // Time stacked as HH over mm, then the date as dd over MM (day, month). Hovered or
-// open: a light block with black text.
+// open: lime corners.
 // Focus mode: covered by a purple block with an eye (lighter when hovered); clicking it opens
 // the popup straight on the controls layer (where focus mode is toggled).
 // Hover -> panel with layers: calendar + media / controls / todo (ClockLayers).
@@ -10,7 +10,6 @@ Item {
     id: clock
     implicitWidth: Theme.barWidth
     implicitHeight: digits.implicitHeight + 16
-    readonly property color ink: hovered || popupOpen ? Theme.bg : Theme.fg
     readonly property bool hovered: hover.hovered
     property alias popupOpen: popup.open
 
@@ -26,12 +25,11 @@ Item {
 
     SystemClock { id: sys; precision: SystemClock.Minutes }
 
-    Rectangle {
+    Item {
         anchors.fill: parent
-        anchors.leftMargin: 3
-        anchors.rightMargin: 3
-        radius: Theme.radiusSmall
-        color: !Modes.focus && (clock.hovered || clock.popupOpen) ? Theme.bone : "transparent"
+        anchors.leftMargin: 4
+        anchors.rightMargin: 4
+        Brackets { shown: !Modes.focus && (clock.hovered || clock.popupOpen) }
     }
 
     Column {
@@ -44,14 +42,14 @@ Item {
         WideText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatDateTime(sys.date, "HH")
-            color: clock.ink
+            color: Theme.fg
             font.pixelSize: 15
             weight: 800
         }
         WideText {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatDateTime(sys.date, "mm")
-            color: clock.ink
+            color: Theme.fg
             font.pixelSize: 15
             weight: 800
         }
@@ -61,7 +59,7 @@ Item {
             id: day
             anchors.horizontalCenter: parent.horizontalCenter
             text: Qt.formatDateTime(sys.date, "dd")
-            color: clock.ink === Theme.bg ? Theme.bg : Theme.dim
+            color: Theme.dim
             font.pixelSize: Theme.subSize
         }
         StyledText {
