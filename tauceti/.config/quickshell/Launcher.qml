@@ -3,12 +3,12 @@ import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Wayland
-import "cyberacme.js" as CyberAcme
 import Quickshell.Widgets
+import "ship.js" as Ship
 import "symbols.js" as Symbols
 
 // App launcher: a floating panel in the middle of the screen, assembled from the top,
-// with the CyberAcme logo on the left.
+// with the ship and its asteroid in dots on the left.
 // Open with:  qs ipc call launcher toggle
 //   type          -> search apps (Enter launches, Space / arrow expands desktop actions)
 //   "/" + query   -> symbol picker (7-wide grid, arrows + Enter/click copies)
@@ -205,23 +205,22 @@ Scope {
                 MouseArea { anchors.fill: parent }    // clicks inside don't close
             }
 
-            // ---- logo ----
+            // ---- ship ----
             Item {
                 id: tile
                 x: Theme.padding
-                y: Theme.padding
-                width: 290
-                height: parent.height - 2 * Theme.padding
+                width: 192
+                height: parent.height
                 Text {
-                    anchors.centerIn: parent
-                    text: CyberAcme.logo
+                    x: Math.round((parent.width - width) / 2)      // whole pixels: an even dot grid
+                    y: Math.round((parent.height - height) / 2)
+                    text: Ship.art
                     textFormat: Text.PlainText
-                    color: Theme.focus
+                    color: Theme.faint
                     font.family: Theme.font
-                    font.pixelSize: 9
-                    font.features: ({ "liga": 0, "calt": 0 })      // no ligatures: every character keeps its cell
-                    lineHeightMode: Text.FixedHeight               // as tall as it is wide: a round logo
-                    lineHeight: 11
+                    font.pixelSize: 10                             // size and line height: same as in art/ship.py
+                    lineHeightMode: Text.FixedHeight
+                    lineHeight: 13
                 }
             }
 
@@ -258,9 +257,11 @@ Scope {
                         selectionColor: Theme.focus
                         selectedTextColor: Theme.bg
                         font.family: Theme.wide
-                        font.variableAxes: Theme.wideAxes(700)
-                        font.weight: Font.Bold
-                        font.pixelSize: 24
+                        font.variableAxes: Theme.wideAxes(400)
+                        font.weight: Font.Normal
+                        font.pixelSize: 18
+                        font.capitalization: Font.AllUppercase     // only drawn that way: the query keeps its case
+                        font.letterSpacing: 0.5
                         clip: true
                         focus: true
                         text: launcher.query
@@ -282,7 +283,10 @@ Scope {
                             visible: input.text === ""
                             text: "Search"
                             color: Theme.border
-                            font.pixelSize: 24
+                            weight: 400
+                            font.pixelSize: 18
+                            font.capitalization: Font.AllUppercase
+                            font.letterSpacing: 0.5
                         }
 
                         Keys.onPressed: event => {
@@ -355,12 +359,15 @@ Scope {
                         WideText {
                             id: appName
                             x: 42
-                            width: Math.min(implicitWidth, 300)
+                            width: Math.min(implicitWidth, 340)
                             anchors.verticalCenter: parent.verticalCenter
                             elide: Text.ElideRight
                             text: appRow.isAction ? appRow.modelData.action.name : appRow.modelData.entry.name
                             color: appRow.isAction && !appRow.active ? Theme.bone : appRow.ink
+                            weight: 400
                             font.pixelSize: appRow.isAction ? 12 : 13
+                            font.capitalization: Font.AllUppercase
+                            font.letterSpacing: 0.5
                         }
 
                         MouseArea {

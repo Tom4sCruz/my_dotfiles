@@ -18,7 +18,8 @@ and quickshell.
   (a yellow icon under the bar's date brings it back), cross to stop it.
 - **Power menu** (`SUPER+SHIFT+Q`): S sleeps and L locks at once. R (reboot) and P (power off) have to be
   held for 0.7 s, by key or mouse. The same goes for the two buttons on the lock screen.
-- **Launcher** (`SUPER+Tab`): apps, `/` for symbols, `rice` to switch rice, next to the CyberAcme logo in ASCII.
+- **Launcher** (`SUPER+Tab`): apps, `/` for symbols, `rice` to switch rice, next to Marathon's ship and its asteroid in
+  braille dots.
 - **Lock screen**: large clock and one slot per typed character, with a thin cross in the empty ones.
 - **Terminal and Neovim**: kitty and the `tauceti` colorscheme share one palette, with the
   [faction colours](#faction-colours) of Marathon as accents. LazyVim, whose start page
@@ -81,6 +82,7 @@ Same as [jadeframe](../jadeframe/README.md#layout), plus:
 | `.config/kitty/tauceti-kitty.conf` | Terminal colours, included on the last line of `kitty.conf` |
 | `design/index.html` | The first concept, still with rounded corners: clickable desktop, UI board, motion studies. Open it in a browser |
 | `quickshell-demo/` | Every animation in one window: `qs -p ~/src/Personal/my_dotfiles/tauceti/quickshell-demo` |
+| `art/ship.py` | Draws the launcher's ship in braille dots: writes `.config/quickshell/ship.js` (needs `python-pillow`, `python-numpy`) |
 | `wallpaper/paintwall.py` | Paints any image as oil or anime (needs `python-numpy`, `python-opencv`) |
 
 ## Wallpapers
@@ -89,8 +91,8 @@ Same as [jadeframe](../jadeframe/README.md#layout), plus:
 | Desktop | `Marathon/oil/1.png` | Source not known; painted with `paintwall.py --style oil` |
 | Lock screen | `Marathon/3.jpg` | [wallhaven 9oxpy8](https://wallhaven.cc/w/9oxpy8) |
 
-Both belong to their artists. The ASCII logo comes from the fan site [cyberacme.systems](https://cyberacme.systems);
-the CyberAcme logo itself is Bungie's. `wallpaper/coast-anime.png` is the first, original wallpaper. The paths are set
+Both belong to their artists. The ship in the launcher is drawn from a Marathon picture (not included), with an invented tip; the design is
+Bungie's. `wallpaper/coast-anime.png` is the first, original wallpaper. The paths are set
 in `.config/quickshell/Theme.qml` (`wallpaper`, `lockWallpaper`).
 
 ## Restore

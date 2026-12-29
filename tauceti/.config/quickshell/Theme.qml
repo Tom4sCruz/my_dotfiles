@@ -19,6 +19,7 @@ Singleton {
     readonly property color fg: "#e6e6ea"
     readonly property color bone: "#d9d9de"      // levels, pressed buttons, normal urgency
     readonly property color dim: "#9090a0"
+    readonly property color faint: "#646470"     // drawings: the launcher's ship
 
     // ---- roles ----
     readonly property color focus: "#c0fe04"     // lime: "you are here", nothing else (also hyprland's active_border)
@@ -35,6 +36,7 @@ Singleton {
     readonly property color purple: "#c02afc"    // focus mode on
     readonly property color purpleHot: "#d56bff" // ... hovered
     readonly property color nightLight: "#ff8a3c"
+    readonly property color awake: "#82f5bb"     // hypridle off, screens stay on (Sekiguchi)
 
     // ---- shapes ----
     readonly property int gap: 4                 // to the screen edge and between panels (= hyprland gaps_out)

@@ -7,7 +7,7 @@ import Quickshell.Services.UPower
 //   [          battery           ]     (batH tall)
 //   [ cpu ][   ram    ][ temp ]       (cellH tall; ram is widest)
 //                                      (toggleGap)
-//   [saver][focus][night][power]       (toggleH tall; icons only, one cell wide each)
+//   [idle][saver][night][power]        (toggleH tall; icons only, one cell wide each)
 Item {
     id: menu
     readonly property int cellW: 72      // wide enough that RAM/STORAGE dots clear the "12.1/15G" text
@@ -228,7 +228,7 @@ Item {
         value: menu.temp < 0 ? "--" : Math.round(menu.temp) + "°C"
     }
 
-    // ---- toggle row: power saver | night light ----
+    // ---- toggle row: hypridle | power saver | night light | power ----
     // power-profiles-daemon: on = power-saver, off = balanced
     property bool ppdAvailable: false
     Process {
@@ -238,8 +238,21 @@ Item {
     }
 
     // icon-only pills, one grid cell wide each, filling the row
+    // hypridle: lit while it is off = the screens never turn off, lock or suspend by themselves
     ToggleButton {
         x: menu.cellX(0)
+        y: menu.toggleY
+        width: menu.cellW
+        height: menu.toggleH
+        icon: IdleDaemon.on ? "idle" : "idleOff"
+        available: IdleDaemon.available
+        on: IdleDaemon.available && !IdleDaemon.on
+        onColor: Theme.awake
+        onToggled: IdleDaemon.toggle()
+        Component.onCompleted: IdleDaemon.refresh()
+    }
+    ToggleButton {
+        x: menu.cellX(1)
         y: menu.toggleY
         width: menu.cellW
         height: menu.toggleH
@@ -248,17 +261,6 @@ Item {
         on: menu.ppdAvailable && PowerProfiles.profile === PowerProfile.PowerSaver
         onColor: Theme.green
         onToggled: PowerProfiles.profile = on ? PowerProfile.Balanced : PowerProfile.PowerSaver
-    }
-    // focus mode (shared with the controls layer)
-    ToggleButton {
-        x: menu.cellX(1)
-        y: menu.toggleY
-        width: menu.cellW
-        height: menu.toggleH
-        icon: "eye"
-        on: Modes.focus
-        onColor: Theme.purple
-        onToggled: Modes.focus = !Modes.focus
     }
     // night light: shared state in NightLight.qml (also driven by the clock popup's slider)
     ToggleButton {
